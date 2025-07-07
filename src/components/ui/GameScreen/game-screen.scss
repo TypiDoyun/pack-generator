@@ -1,0 +1,19 @@
+.game-screen {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.game-screen-content {
+    position: relative;
+
+    width: 100%;
+    height: calc(100% - 61px);
+}

@@ -1,0 +1,255 @@
+$border-color: #1e1e1f;
+$border-width: 3px;
+
+$top-left-edge-color: #ffffff30;
+$bottom-right-edge-color: #ffffff20;
+
+$enable-side-color: #3c8527;
+$disable-side-color: #8c8d90;
+
+$slider-top-color: #d0d1d4;
+$slider-size-color: #58585a;
+
+$hovered-slider-top-color: #b1b2b5;
+
+$slider-top-top-left-edge-color: #ffffff70;
+$slider-top-bottom-right-edge-color: #ffffff60;
+
+$hovered-slider-top-top-left-edge-color: #ffffffa0;
+$hovered-slider-top-bottom-right-edge-color: #ffffff90;
+
+.toggle-wrapper {
+    position: relative;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    cursor: pointer;
+}
+
+.toggle-labels {
+    max-width: calc(100% - 95px);
+    margin-right: 20px;
+}
+
+.toggle {
+    position: relative;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 75px;
+    height: 40px;
+
+    &-slider {
+        position: absolute;
+        top: 0;
+        z-index: 2;
+
+        display: flex;
+        flex-direction: column;
+
+        width: calc(100% / 2 + 1.5px);
+        height: 100%;
+
+        box-sizing: border-box;
+        border: $border-width solid $border-color;
+
+        transition: left 0.25s linear(0, 0.165 3.6%, 1.007 12.8%, 1.21 18.4%, 0.955 38%, 1.01 57.2%, 1);
+
+
+        &-top {
+            position: relative; 
+
+            width: 100%;
+            height: calc(100% - 5px);
+
+            background-color: $slider-top-color;
+
+
+            &-top-left-edge,
+            &-bottom-right-edge {
+                position: absolute;
+                left: 0;
+                top: 0;
+
+                width: 100%;
+                height: 100%;
+
+                box-sizing: border-box;
+            }
+
+            &-top-left-edge {
+                border-top: $border-width solid $slider-top-top-left-edge-color;
+                border-left: $border-width solid $slider-top-top-left-edge-color;
+            }
+
+            &-bottom-right-edge {
+                border-bottom: $border-width solid $slider-top-bottom-right-edge-color;
+                border-right: $border-width solid $slider-top-bottom-right-edge-color;
+            }
+        }
+
+        &-side {
+            width: 100%;
+            height: 5px;
+
+            background-color: $slider-size-color;
+        }
+    }
+
+    &.off &-slider {
+        left: 0;
+    }
+
+    &.on &-slider {
+        left: calc(100% / 2 - 1.5px);
+    }
+
+    &-slider.hovered &-slider-top {
+        background-color: $hovered-slider-top-color;
+
+        &-top-left-edge {
+            border-top: $border-width solid $hovered-slider-top-top-left-edge-color;
+            border-left: $border-width solid $hovered-slider-top-top-left-edge-color;
+        }
+
+        &-bottom-right-edge {
+            border-bottom: $border-width solid $hovered-slider-top-bottom-right-edge-color;
+            border-right: $border-width solid $hovered-slider-top-bottom-right-edge-color;
+        }
+    }
+
+    &-background {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        z-index: 0;
+
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+
+        width: 100%;
+        height: calc(100% - 5px);
+
+        box-sizing: border-box;
+        border: $border-width solid $border-color;
+
+
+        .toggle-top-left-edge,
+        .toggle-bottom-right-edge {
+            position: absolute;
+            left: 0;
+            top: 0;
+            z-index: 1;
+
+            width: 100%;
+            height: 100%;
+
+            box-sizing: border-box;
+        }
+        .toggle-top-left-edge {
+            border-top: $border-width solid $top-left-edge-color;
+            border-left: $border-width solid $top-left-edge-color;
+        }
+        .toggle-bottom-right-edge {
+            border-bottom: $border-width solid $bottom-right-edge-color;
+            border-right: $border-width solid $bottom-right-edge-color;
+        }
+
+
+        .toggle-enable-side,
+        .toggle-disable-side {
+            width: 50%;
+            height: 100%;
+        }
+        .toggle-enable-side {
+            position: relative;
+
+            display: flex;
+            align-items: center;
+            // justify-content: center;
+
+            background-color: $enable-side-color;
+
+            &-logo {
+                width: 3px;
+                height: 15px;
+                transform: translateX(14px);
+
+                background-color: white;
+
+            }
+        }
+        .toggle-disable-side {
+            position: relative;
+
+            background-color: $disable-side-color;
+
+            &-logo {
+                position: absolute;
+                top: 0;
+                right: 0;
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                width: calc(100% - 1.5px);
+                height: 100%;
+
+                &-center {
+                    position: relative;
+                    width: 10px;
+                    height: 10px;
+                }
+
+                &-center * {
+                    background-color: #242425;
+                }
+
+                &-left {
+                    position: absolute;
+                    left: -3px;
+                    top: 0;
+
+                    width: 3px;
+                    height: 10px;
+                }
+
+                &-right {
+                    position: absolute;
+                    right: -2px;
+                    top: 0;
+
+                    width: 2px;
+                    height: 10px;
+                }
+
+                &-bottom {
+                    position: absolute;
+                    bottom: -2px;
+                    left: 0;
+
+                    width: 10px;
+                    height: 2px;
+                }
+
+                &-top {
+                    position: absolute;
+                    top: -3px;
+                    left: 0;
+
+                    width: 10px;
+                    height: 3px;
+                }
+            }
+        }
+    }
+}

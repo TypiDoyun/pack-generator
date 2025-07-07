@@ -1,0 +1,26 @@
+.label {
+    position: relative;
+    display: inline-block;
+    
+    font-family: "Minecraft-Regular", sans-serif;
+    color: black;
+
+}
+
+.label-size {
+    visibility: hidden;
+}
+
+.label-text {
+    position: absolute;
+    left: 0;
+    top: 0;
+    
+    display: inline-block;
+    
+    width: 100%;
+    height: 100%;
+    
+    text-align: center;
+    text-rendering: geometricPrecision;
+}

@@ -1,0 +1,239 @@
+.radio-wrapper {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: var(--radio-width);
+    height: var(--radio-height);
+}
+
+.radio-label {
+    color: white;
+    transform: translateX(2px);
+    font-size: 16px;
+    user-select: none;
+}
+
+.radio {
+    width: 100%;
+    height: 100%;
+}
+
+.radio-items {
+    position: relative;
+
+    display: flex;
+    flex-direction: row;
+
+    width: 100%;
+    height: 100%;
+}
+
+.radio-item-wrapper {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+}
+
+.radio-item {
+    position: absolute;
+    left: 0px;
+    top: 0;
+
+    height: 100%;
+}
+
+.radio-item-wrapper:first-child .radio-item {
+    width: calc(100% + 1.5px);
+}
+
+.radio-item-wrapper:not(:first-child):not(:last-child) .radio-item {
+    width: calc(100% + 3px);
+    left: -1.5px;
+}
+
+.radio-item-wrapper:last-child .radio-item{
+    width: calc(100% + 3px);
+    left: -1.5px;
+}
+
+
+.radio-item label {
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+}
+
+.radio-item-input {
+    display: none;
+}
+
+.radio-btn-wrapper {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    cursor: pointer;
+}
+
+.radio-item-input:checked + label .radio-btn-wrapper {
+    cursor: default;
+}
+
+.radio-btn {
+    width: 100%;
+    height: 100%;
+
+    box-sizing: border-box;
+    border: 3px solid #1e1e1f;
+}
+
+.radio-btn-top {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    height: calc(100% - 5px);
+
+    /* background-color: var(--btn-color); */
+}
+
+.radio-btn-top::after, .radio-btn-top::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+
+    box-sizing: border-box;
+
+    width: 100%;
+    height: 100%;
+}
+
+.radio-btn-top::after {
+    border-bottom: 3px solid #ffffff86;
+    border-right: 3px solid #ffffff86;
+}
+
+.radio-btn-top::before {
+    border-top: 3px solid #ffffff86;
+    border-left: 3px solid #ffffff86;
+}
+
+.radio-btn-top-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+
+
+    width: 100%;
+    height: 100%;
+
+    background-color: var(--btn-color);
+}
+
+.radio-btn-text {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.radio-btn-text > span {
+    color: #000000;
+}
+
+.radio-btn-line {
+    display: none;
+}
+
+.radio-btn-side {
+    width: 100%;
+    height: 5npm wpx;
+
+    background-color: var(--btn-color);
+    filter: brightness(0.4);
+}
+
+/* .radio-btn-wrapper:hover .radio-btn-top-background {
+    filter: brightness(0.8);
+}
+
+.radio-btn-wrapper:hover .radio-btn-top::after,
+.radio-btn-wrapper:hover .radio-btn-top::before {
+    border-color: #ffffffaf;
+} */
+.radio-item-input:not(:checked) + label .radio-btn-wrapper:hover .radio-btn-top-background {
+    filter: brightness(0.8);
+}
+
+.radio-item-input:not(:checked) + label .radio-btn-wrapper:hover .radio-btn-top::after,
+.radio-item-input:not(:checked) + label .radio-btn-wrapper:hover .radio-btn-top::before {
+    border-color: #ffffffaf;
+}
+
+.radio-btn-wrapper:hover:active .radio-btn-side {
+    display: none;
+}
+
+.radio-btn-wrapper:hover:active .radio-btn {
+    height: calc(100% - 6px);
+    transform: translateY(6px);
+}
+
+.radio-btn-wrapper:hover:active .radio-btn-top {
+    height: 100%;
+}
+
+.radio-item-input:checked + label .radio-btn-side {
+    display: none;
+}
+
+.radio-item-input:checked + label .radio-btn {
+    height: calc(100% - 6px);
+    transform: translateY(6px);
+}
+
+.radio-item-input:checked + label .radio-btn-top {
+    height: 100%;
+}
+
+.radio-item-input:checked + label .radio-btn-top-background {
+    background-color: #3c8527;
+}
+
+.radio-item-input:checked + label .radio-btn-text .label-text {
+    color: #ffffff;
+}
+
+.radio-item-input:checked + label .radio-btn-line {
+    display: inline-block;
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 3px;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background-color: #ffffff;
+}
+
+.radio-item-input:checked + label .radio-btn-top::after,
+.radio-item-input:checked + label .radio-btn-top::before {
+    border-color: #ffffff40;
+}
+
+.radio-description {
+    font-family: "Minecraft-Regular", sans-serif;
+    color: #d0d1d4;
+    transform: translate(2px, -5px);
+    font-size: 14px;
+    margin-top: 4px;
+    user-select: none;
+}

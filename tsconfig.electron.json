@@ -1,0 +1,18 @@
+{
+    "compilerOptions": {
+        "target": "es6",
+        "module": "commonjs", // Electron 메인 프로세스는 CommonJS 모듈 시스템을 사용합니다.
+        "outDir": "./dist", // 컴파일된 JavaScript 파일이 저장될 폴더
+        "rootDir": "./electron", // TypeScript 소스 코드의 루트 폴더
+        "strict": true,
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true
+    },
+    "include": [
+        "electron/**/*"
+    ], // 'electron' 폴더 안의 모든 .ts 파일을 컴파일 대상으로 지정
+    "exclude": [
+        "node_modules"
+    ]
+}

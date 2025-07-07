@@ -1,0 +1,156 @@
+$border-color: #1e1e1f;
+$border-width: 3px;
+
+$top-left-edge-color: #ffffff30;
+$bottom-right-edge-color: #ffffff20;
+
+$top-color: #ca3636;
+$side-color: #ad1d1d;
+
+
+$hovered-top-color: #c02d2d;
+
+$hovered-top-left-edge-color: #ffffff60;
+$hovered-bottom-right-edge-color: #ffffff50;
+
+
+$pressed-top-color: #ad1d1d;
+
+
+$disabled-top-color: #a9aaae;
+$disabled-side-color: #a9aaae;
+
+$disabled-text-color: #4b4c4f;  
+$disabled-edge-color: #ffffff70;
+
+.destructive-button-wrapper {
+    position: relative;
+    cursor: pointer;
+    
+    .destructive-button {
+        width: 100%;
+        height: 100%;
+    
+        box-sizing: border-box;
+        border: $border-width solid $border-color;
+    }
+    
+    .destructive-button-top {
+        position: relative;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    
+        width: 100%;
+        height: calc(100% - 5px);
+    
+        background-color: $top-color;
+    }
+    
+    .destructive-button-top-left-edge,
+    .destructive-button-bottom-right-edge {
+        position: absolute;
+        left: 0;
+        top: 0;
+    
+        width: 100%;
+        height: 100%;
+    
+        box-sizing: border-box;
+    }
+    
+    .destructive-button-top-left-edge {
+        border-top: $border-width solid $top-left-edge-color;
+        border-left: $border-width solid $top-left-edge-color;
+    }
+    
+    .destructive-button-bottom-right-edge {
+        border-bottom: $border-width solid $bottom-right-edge-color;
+        border-right: $border-width solid $bottom-right-edge-color;
+    }
+    
+    .destructive-button-side {
+        width: 100%;
+        height: 5px;
+        background-color: $side-color;
+    }
+}
+
+.destructive-button-wrapper.hovered {
+    .destructive-button-top {
+        background-color: $hovered-top-color;
+    }
+
+    .destructive-button-top-left-edge {
+        border-top: $border-width solid $hovered-top-left-edge-color;
+        border-left: $border-width solid $hovered-top-left-edge-color;
+    }
+
+    .destructive-button-bottom-right-edge {
+        border-bottom: $border-width solid $hovered-bottom-right-edge-color;
+        border-right: $border-width solid $hovered-bottom-right-edge-color;
+    }
+}
+
+.destructive-button-wrapper.pressed {
+    cursor: default;
+    
+    .destructive-button {
+        height: calc(100% - 5px);
+        transform: translateY(5px);
+    }
+
+    .destructive-button-top {
+        height: 100%;
+
+        background-color: $pressed-top-color;
+    }
+
+    .destructive-button-top-left-edge {
+        border-top: $border-width solid $hovered-top-left-edge-color;
+        border-left: $border-width solid $hovered-top-left-edge-color;
+    }
+    
+    .destructive-button-bottom-right-edge {
+        border-bottom: $border-width solid $hovered-bottom-right-edge-color;
+        border-right: $border-width solid $hovered-bottom-right-edge-color;
+    }
+
+    .destructive-button-side {
+        display: none;
+    }
+}
+
+.destructive-button-wrapper.disabled {
+    cursor: default;
+
+    .destructive-button {
+        height: calc(100% - 5px);
+        transform: translateY(5px);
+    }
+
+    .destructive-button-top {
+        height: 100%;
+        background-color: $disabled-top-color;
+    }
+
+    .destructive-button-top-left-edge {
+        border-top: $border-width solid $disabled-edge-color;
+        border-left: $border-width solid $disabled-edge-color;
+    }
+    
+    .destructive-button-bottom-right-edge {
+        border-bottom: $border-width solid $disabled-edge-color;
+        border-right: $border-width solid $disabled-edge-color;
+    }
+
+    .destructive-button-side {
+        background-color: $disabled-side-color;
+        display: none;
+    }
+
+    .destructive-button-text {
+        color: $disabled-text-color;
+    }
+}

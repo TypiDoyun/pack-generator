@@ -25,7 +25,7 @@ export const DeletePackPage = (props: DeletePackPage) => {
             const addonsPath = path.join(devPacksPath, "addons");
             const packPath = path.join(addonsPath, packName);
             const filesAndFolders = (await window.electronAPI.list(packPath, "all"))
-                .filter(file => path.dirname(file.replace(/\\/g, "/")) !== "behavior_pack" && path.dirname(file.replace(/\\/g, "/")) !== "resource_pack");
+                .filter(file => path.basename(file.replace(/\\/g, "/")) !== "behavior_pack" && path.basename(file.replace(/\\/g, "/")) !== "resource_pack");
             
             await window.electronAPI.delete(path.join(mojangPath, "development_behavior_packs", `${packName} [BP]`));
             await window.electronAPI.delete(path.join(mojangPath, "development_resource_packs", `${packName} [RP]`));
@@ -35,7 +35,7 @@ export const DeletePackPage = (props: DeletePackPage) => {
 
             const behaviorPackPath = path.join(packPath, "behavior_pack");
             const behaviorPackFilesAndFolders = (await window.electronAPI.list(behaviorPackPath, "all"))
-                .filter(file => path.dirname(file.replace(/\\/g, "/")) !== "node_modules");
+                .filter(file => path.basename(file.replace(/\\/g, "/")) !== "node_modules");
             const resourcePackPath = path.join(packPath, "resource_pack");
             const resourcePackFilesAndFolders = await window.electronAPI.list(resourcePackPath, "all");
             await window.electronAPI.createFolder(path.join(devPacksPath, "trash", "addons", packName, "behavior_pack"));

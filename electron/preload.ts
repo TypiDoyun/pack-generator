@@ -17,4 +17,5 @@ contextBridge.exposeInMainWorld("electronAPI", {
     moveFilesAndFolders: (sources: string[], destination: string) => ipcRenderer.invoke("moveFilesAndFolders", sources, destination),
     "delete": (filePath: string) => ipcRenderer.invoke("delete", filePath),
     isFolder: (filePath: string) => ipcRenderer.invoke("isFolder", filePath),
+    copy: (sources: string[], destination: string) => ipcRenderer.invoke("copy", sources, destination),
 });

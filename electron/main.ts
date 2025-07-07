@@ -56,7 +56,7 @@ ipcMain.handle("zip", async (event, sources: string[], destination: string) => {
     try {
         const output = fs.createWriteStream(destination);
         const archive = require("archiver")("zip", {
-            zlib: { level: 9 } // 압축 레벨 설정
+            zlib: { level: 0 } // 압축 레벨 설정
         });
 
         await new Promise<void>((resolve, reject) => {
@@ -249,18 +249,41 @@ ipcMain.handle("isFolder", async (event, filePath: string) => {
         return false;
     }
 });
+ipcMain.handle("copy", async (event, sources: string[], destination: string) => {
+    // 파일 또는 폴더를 복사하는 함수
+    try {
+        for (const source of sources) {
+            const dest = path.join(destination, path.basename(source.replace(/\\/g, "/")));
+            // 폴더인 경우 재귀적으로 복사
+            const stats = await fs.promises.stat(source);
+            if (stats.isDirectory()) {
+                await fs.promises.cp(source, dest, { recursive: true });
+            }
+            else {
+                await fs.promises.copyFile(source, dest);
+            }
+        }
+        return true;
+    } catch (error) {
+        console.error("Failed to copy files:", error);
+        return false;
+    }
+});
 
 const createWindow = () => {
     // 브라우저 창 생성
     const win = new BrowserWindow({
         width: 800,
         height: 600,
+        icon: path.join(__dirname, 'icon.png'),
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
             preload: path.join(__dirname, "preload.js"),
         },
     });
+
+    win.removeMenu();
 
     // 개발 모드일 경우 React 개발 서버 주소를 로드하고,
     // 프로덕션 모드일 경우 빌드된 React 앱의 index.html 파일을 로드

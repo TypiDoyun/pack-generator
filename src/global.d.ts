@@ -17,6 +17,7 @@ declare global {
             moveFilesAndFolders: (sources: string[], destination: string) => Promise<boolean>;
             "delete": (filePath: string) => Promise<boolean>;
             isFolder: (filePath: string) => Promise<boolean>;
+            copy: (sources: string[], destination: string) => Promise<boolean>;
         };
     }
 }

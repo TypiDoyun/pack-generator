@@ -2,7 +2,7 @@ import { Props } from "@/components/props";
 import "./toggle.scss";
 import { createClassName } from "@/utils/create-class-name";
 import { useAudio } from "@/contexts/audio-context";
-import clickSound from "@assets/audios/click.wav";
+import clickSound from "@/assets/audios/click.wav";
 import { useState } from "react";
 import Label from "@/components/common/Label";
 

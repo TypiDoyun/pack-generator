@@ -1,0 +1,27 @@
+.behavior-pack-settings-list-panel {
+    width: 750px;
+
+    .list-panel-item {
+        width: 100%;
+        padding: 10px 30px;
+    }
+
+    .list-panel-item:nth-child(4) {
+        margin-bottom: -10px;
+    }
+
+
+    .behavior-pack-settings {
+        &-toggle {
+            width: 100%;
+        }
+
+        &-version-inputs {
+            width: 100%;
+
+            .radio-wrapper {
+                margin-top: 8px;
+            }
+        }
+    }
+}

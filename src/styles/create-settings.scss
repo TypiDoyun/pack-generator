@@ -1,0 +1,48 @@
+.create-settings-content {
+    position: relative;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.create-settings-list-panel {
+    width: 750px;
+
+    .list-panel-item {
+        padding: 10px 30px;
+    }
+
+    .list-panel-item:nth-child(1) {
+        // padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .list-panel-item:nth-child(4) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+}
+
+.create-settings-text-inputs {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+}
+
+.create-settings-text-inputs > *:nth-child(2) {
+    margin-top: 10px;
+}
+
+.create-settings-buttons {
+    width: 100%;
+}
+
+.create-settings-reset-button {
+    margin-top: 5px;
+}

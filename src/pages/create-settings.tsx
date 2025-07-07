@@ -7,44 +7,68 @@ import TextBox from "@/components/ui/TextBox";
 import ButtonRadio from "@/components/ui/ButtonRadio";
 import PrimaryButton from "@/components/ui/Buttons/Primary";
 import DestructiveButton from "@/components/ui/Buttons/Destructive";
+import { useContext } from "react";
+import { PackContext } from "@/contexts/pack-context";
+
+import "@/styles/create-settings.scss";
 
 interface CreateSettingsPageProps extends PageProps {}
 
 export const CreateSettingsPage = (props: CreateSettingsPageProps) => {
+    const { onNavigate, onNavigateBack } = props;
+    const { packName, setPackName, packDescription, setPackDescription, packType, setPackType } = useContext(PackContext);
+    const goNextPage = () => {
+        if (packName && packDescription) {
+            if (packType === 0 || packType === 2) {
+                onNavigate("ResourcePackSettings");
+            }
+            else {
+                onNavigate("BehaviorPackSettings");
+            }
+        }
+    }
+    const nameReg = /^[a-zA-Z0-9_!@#$%^&*()\- ]+$/;
     return (
         <div className="create-settings-page page">
             <GameScreen
                 title="Create Settings"
                 returnButton="yes"
-                onReturn={() => {
-                    props.onNavigateBack?.();
-                }}
+                contentClassName="create-settings-content"
+                onReturn={onNavigateBack}
             >
-                Hello
-                {/* <ListPanel
-                    className="create-settings-panel"
-                >
+                <div className="main-menu-background"></div>
+                <ListPanel className="create-settings-list-panel">
                     <Label
-                        fontType="ten"
                         fontColor="#fff"
+                        fontType="ten"
                         fontSize="24px"
                         textAlign="center"
-                        style={{
-                            alignSelf: "center",
-                        }}
-                    >Settings Configuration</Label>
-                    <div className="create-settings-details">
-                        <ImageInput defaultImage={packIconPath} className="create-settings-image-input" onChange={setPackIconPath}></ImageInput>
-                        <div className="create-settings-text-inputs">
-                            <TextBox value={packName} onChange={setPackName} maxLength={20}>Name</TextBox>
-                            <TextBox value={packDescription} onChange={setPackDescription} maxLength={50}>Description</TextBox>
-                        </div>
+                    >
+                        Details
+                    </Label>
+                    <div className="create-settings-text-inputs">
+                        <TextBox
+                            value={packName}
+                            onChange={setPackName}
+                            maxLength={20}
+                            placeholder="Enter pack name"
+                        >
+                            Name
+                        </TextBox>
+                        <TextBox
+                            value={packDescription}
+                            onChange={setPackDescription}
+                            maxLength={50}
+                            placeholder="Enter pack description"
+                        >
+                            Description
+                        </TextBox>
                     </div>
                     <ButtonRadio
                         label="Pack Type"
                         selectedIndex={packType}
                         onChange={setPackType}
-                        width="665px"
+                        width="100%"
                         className="create-settings-button-radio"
                     >
                         {[
@@ -58,7 +82,7 @@ export const CreateSettingsPage = (props: CreateSettingsPageProps) => {
                             className="create-settings-submit-button"
                             fontType="ten"
                             fontSize="24px"
-                            width="665px"
+                            width="100%"
                             disabled={!packName || !packDescription || !nameReg.test(packName) || !nameReg.test(packDescription)}
                             onClick={goNextPage}
                         >
@@ -68,7 +92,7 @@ export const CreateSettingsPage = (props: CreateSettingsPageProps) => {
                             className="create-settings-reset-button"
                             fontType="ten"
                             fontSize="24px"
-                            width="665px"
+                            width="100%"
                             onClick={() => {
                                 setPackName("");
                                 setPackDescription("");
@@ -79,7 +103,7 @@ export const CreateSettingsPage = (props: CreateSettingsPageProps) => {
                             Reset
                         </DestructiveButton>
                     </div>
-                </ListPanel> */}
+                </ListPanel>
             </GameScreen>
         </div>
     );

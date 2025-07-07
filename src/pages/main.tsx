@@ -15,7 +15,7 @@ export const MainPage = (props: MainPageProps) => {
         <div className="main-page page">
             <GameScreen
                 title="Pack Generator"
-                returnButton="yes"
+                returnButton="no"
             >
                 <ListPanel
                     className="main-panel"
@@ -25,9 +25,6 @@ export const MainPage = (props: MainPageProps) => {
                         fontColor="#fff"
                         fontSize="24px"
                         textAlign="center"
-                        style={{
-                            alignSelf: "center",
-                        }}
                     >Pack Generator</Label>
                     <div className="main-buttons">
                         <PrimaryButton

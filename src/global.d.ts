@@ -13,6 +13,10 @@ declare global {
             copyAsset: (fileName: string, destinationPath: string) => Promise<boolean>;
             createSymlink: (target: string, linkPath: string) => Promise<boolean>;
             openVSCodeWithWorkspaces: (workspaces: string[]) => Promise<string>;
+            getImageDataUrl: (filePath: string) => Promise<string>;
+            moveFilesAndFolders: (sources: string[], destination: string) => Promise<boolean>;
+            "delete": (filePath: string) => Promise<boolean>;
+            isFolder: (filePath: string) => Promise<boolean>;
         };
     }
 }

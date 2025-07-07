@@ -40,11 +40,17 @@ export const MainPage = (props: MainPageProps) => {
                             width="100%"
                             fontType="ten"
                             fontSize="23px"
+                            onClick={() => {
+                                props.onNavigate("DeployPack");
+                            }}
                         >Deploy Pack</SecondaryButton>
                         <DestructiveButton
                             width="100%"
                             fontType="ten"
                             fontSize="23px"
+                            onClick={() => {
+                                props.onNavigate("DeletePack");
+                            }}
                         >Delete Pack</DestructiveButton>
                     </div>
                 </ListPanel>

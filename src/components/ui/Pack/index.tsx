@@ -1,0 +1,71 @@
+import { Props } from "@/components/props";
+
+import "./pack.scss";
+import { useState } from "react";
+import Label from "@/components/common/Label";
+import { useAudio } from "@/contexts/audio-context";
+import clickSound from "@/assets/audios/click.wav";
+
+interface PackProps extends Props {
+    packName: string;
+    packImagePath: string;
+    createdAt: number;
+    onClick?: (packName: string) => void;
+}
+
+export const Pack = (props: PackProps) => {
+    const {
+        packName,
+        packImagePath,
+        createdAt
+    } = props;
+    const { playSound, isReady } = useAudio();
+
+    const handleClick = () => {
+        if (isReady) {
+            playSound(clickSound);
+        }
+    }
+
+    const [ imageDataUrl, setImageDataUrl ] = useState<string>("/assets/pack_icon.png");
+    window.electronAPI.getImageDataUrl(packImagePath)
+        .then((dataUrl) => {
+            setImageDataUrl(dataUrl);
+        })
+    
+    const date = new Date(createdAt);
+
+    return (
+        <div className="pack" onClick={() => {
+            if (props.onClick) {
+                props.onClick(packName);
+            }
+        }}>
+            <img
+                className="pack-image"
+                src={imageDataUrl}
+                alt={packName}
+                />
+            <div
+                className="pack-info"
+                onClick={handleClick}
+            >
+                <Label
+                    className="pack-name"
+                    textAlign="left"
+                    fontColor="#fff"
+                >
+                    {packName.length > 10 ? `${packName.slice(0, 10)}...` : packName}
+                </Label>
+                <Label 
+                    className="pack-created-at"
+                    textAlign="left"
+                    fontColor="#9e9fa1"
+                    fontSize="14px"
+                >
+                    {`${(date.getMonth() + 1).toString().padStart(2, '0')}/${date.getDate().toString().padStart(2, '0')}/${date.getFullYear().toString().slice(2)}`}
+                </Label>
+            </div>
+        </div>
+    )
+}

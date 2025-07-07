@@ -11,6 +11,8 @@ import { PackContext } from "./contexts/pack-context";
 import { ResourcePackSettingsPage } from "./pages/resource-pack-settings";
 import { BehaviorPackSettingsPage } from "./pages/behavior-pack-settings";
 import path from "path-browserify"
+import { DeletePackPage } from "./pages/delete-pack";
+import { DeployPackPage } from "./pages/deploy-pack";
 
 type PackageJSON = {
     name: string;
@@ -460,6 +462,41 @@ const App = () => {
                                     />
                                 </motion.div>
                             )}
+
+                            {currentPage === "DeletePack" && (
+                                <motion.div
+                                    key="DeletePack"
+                                    className="page-wrapper"
+                                    custom={direction}
+                                    variants={variants}
+                                    initial="enter"
+                                    animate="center"
+                                    exit="exit"
+                                >
+                                    <DeletePackPage
+                                        onNavigate={navigateForward}
+                                        onNavigateBack={navigateBack}
+                                    />
+                                </motion.div>
+                            )}
+
+                            {currentPage === "DeployPack" && (
+                                <motion.div
+                                    key="DeployPack"
+                                    className="page-wrapper"
+                                    custom={direction}
+                                    variants={variants}
+                                    initial="enter"
+                                    animate="center"
+                                    exit="exit"
+                                >
+                                    <DeployPackPage
+                                        onNavigate={navigateForward}
+                                        onNavigateBack={navigateBack}
+                                    />
+                                </motion.div>
+                            )}
+
                         </AnimatePresence>
                     </div>
                 </AudioProvider>

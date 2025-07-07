@@ -91,7 +91,7 @@ const TextBox = ({
 
     return (
         <div className={`text-box-wrapper ${className}`}>
-            {children && <Label className="text-box-label" fontColor="#ffffff">{children}</Label>}
+            {children && <Label className="text-box-label" fontColor="#ffffff" fontSize="16px">{children}</Label>}
             <div className="text-box-input-wrapper">
                 {/* <input
                     type="text"

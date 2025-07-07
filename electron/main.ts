@@ -195,6 +195,60 @@ ipcMain.handle("openVSCodeWithWorkspaces", async (event, workspaces: string[]) =
         return "";
     }
 });
+ipcMain.handle("getImageDataUrl", async (event, filePath: string) => {
+    try {
+        // 1. 파일 데이터를 버퍼로 읽기
+        const fileBuffer = await fs.promises.readFile(filePath);
+        // 2. 버퍼를 Base64 문자열로 인코딩
+        const base64String = fileBuffer.toString('base64');
+        // 3. 파일 확장자에 맞는 MIME 타입 가져오기
+        const mimeType = `image/${path.extname(filePath).substring(1)}`;
+        // 4. Data URL 형식으로 반환
+        return `data:${mimeType};base64,${base64String}`;
+    } catch (error) {
+        console.error("이미지 파일 변환 실패:", error);
+        return null;
+    }
+});
+ipcMain.handle("moveFilesAndFolders", async (event, sources: string[], destination: string) => {
+    try {
+        for (const source of sources) {
+            const dest = path.join(destination, path.basename(source.replace(/\\/g, "/")));
+            await fs.promises.rename(source, dest);
+        }
+        return true;
+    } catch (error) {
+        console.error("Failed to move files and folders:", error);
+        return false;
+    }
+});
+ipcMain.handle("delete", async (event, filePath: string) => {
+    try {
+        // 파일 또는 폴더 삭제
+        if (fs.existsSync(filePath)) {
+            if (fs.lstatSync(filePath).isDirectory()) {
+                await fs.promises.rmdir(filePath, { recursive: true });
+            }
+            else {
+                await fs.promises.unlink(filePath);
+            }
+            return true;
+        }
+        return false;
+    } catch (error) {
+        console.error("Failed to delete file or folder:", error);
+        return false;
+    }
+});
+ipcMain.handle("isFolder", async (event, filePath: string) => {
+    try {
+        const stats = await fs.promises.stat(filePath);
+        return stats.isDirectory();
+    } catch (error) {
+        console.error("Failed to check if path is a folder:", error);   
+        return false;
+    }
+});
 
 const createWindow = () => {
     // 브라우저 창 생성

@@ -1,7 +1,14 @@
 import { useState } from "react";
 
 // 페이지 이름을 문자열로 관리합니다.
-export type PageName = "MainMenu" | "CreateSettings" | "ResourcePackSettings" | "BehaviorPackSettings";
+export type PageName =
+    "MainMenu" |
+    "CreateSettings" |
+    "ResourcePackSettings" |
+    "BehaviorPackSettings" |
+    "DeletePack" |
+    "DeployPack";
+
 type Direction = "forward" | "back";
 
 export const usePageTransitions = (initialPage: PageName) => {

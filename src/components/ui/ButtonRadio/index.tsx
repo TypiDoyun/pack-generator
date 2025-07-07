@@ -5,7 +5,7 @@ import { Props } from "@/components/props";
 import { useAudio } from "@/contexts/audio-context";
 import Label from "@/components/common/Label";
 
-interface RadioProps extends Props {
+interface ButtonRadioProps extends Props {
     children: {
         name: string;
         description?: string;
@@ -27,7 +27,7 @@ const ButtonRadio = ({
     width = "317px",
     height = "135px",
     onChange
-}: RadioProps) => {
+}: ButtonRadioProps) => {
     const { playSound, isReady } = useAudio();
     const radioName = useId();
     const handleMouseDown = (index: number) => {
@@ -78,7 +78,9 @@ const ButtonRadio = ({
                                                 <div className="radio-btn-top">
                                                     <div className="radio-btn-top-background"></div>
                                                     <div className="radio-btn-text">
-                                                        <Label>{child.name}</Label>
+                                                        <Label
+                                                            fontSize="16px"
+                                                        >{child.name}</Label>
                                                     </div>
                                                 </div>
                                                 <div className="radio-btn-side">

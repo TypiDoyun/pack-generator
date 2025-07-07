@@ -30,10 +30,15 @@ const Label = ({
     const labelStyle: CustomCSS = {
         "--label-font-size": fontSize ?? "16px",
         "--label-font-type": fontType,
-        fontSize: fontSize ?? "16px",
-        color: fontColor ?? "#000",
         fontFamily: fontType === "ten" ? "Minecraft-Ten" : "Minecraft-Regular",
     }
+    if (fontColor) {
+        labelStyle.color = fontColor;
+    }
+    if (fontSize) {
+        labelStyle.fontSize = fontSize;
+    }
+
     return (
         <span
             ref={ref}

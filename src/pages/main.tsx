@@ -6,6 +6,7 @@ import GameScreen from "@/components/ui/GameScreen"
 
 import "@/styles/main.scss"
 import { PageProps } from "./page-props"
+import DestructiveButton from "@/components/ui/Buttons/Destructive"
 
 
 interface MainPageProps extends PageProps {}
@@ -40,6 +41,11 @@ export const MainPage = (props: MainPageProps) => {
                             fontType="ten"
                             fontSize="23px"
                         >Deploy Pack</SecondaryButton>
+                        <DestructiveButton
+                            width="100%"
+                            fontType="ten"
+                            fontSize="23px"
+                        >Delete Pack</DestructiveButton>
                     </div>
                 </ListPanel>
             </GameScreen>

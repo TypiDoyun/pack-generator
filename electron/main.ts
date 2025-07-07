@@ -1,7 +1,200 @@
-import { app, BrowserWindow, ipcMain, dialog } from "electron";
+import { app, BrowserWindow, ipcMain } from "electron";
 import path from "path";
 import isDev from "electron-is-dev";
-import { access, readFile } from "fs/promises";
+import fs from "fs";
+
+ipcMain.handle("exists", async (event, filePath: string) => {
+    try {
+        const fileExists = await fs.promises.access(filePath)
+            .then(() => true)
+            .catch(() => false);
+        return fileExists;
+    } catch (error) {
+        console.error("Failed to check file existence:", error);
+        return false;
+    }
+});
+ipcMain.handle("createFolder", async (event, folderPath: string) => {
+    try {
+        await fs.promises.mkdir(folderPath, { recursive: true });
+        return true;
+    } catch (error) {
+        console.error("Failed to create folder:", error);
+        return false;
+    }
+});
+ipcMain.handle("writeFile", async (event, filePath: string, data: string) => {
+    try {
+        await fs.promises.writeFile(filePath, data, "utf8");
+        return true;
+    } catch (error) {
+        console.error("Failed to write file:", error);
+        return false;
+    }
+});
+ipcMain.handle("list", async (event, directory: string, filter: "files" | "folders" | "all" = "all") => {
+    try {
+        const files = await fs.promises.readdir(directory, { withFileTypes: true });
+        const result = files.map(file => {
+            const filePath = path.join(directory, file.name);
+            if (filter === "files" && file.isFile()) {
+                return filePath;
+            } else if (filter === "folders" && file.isDirectory()) {
+                return filePath;
+            } else if (filter === "all") {
+                return filePath;
+            }
+            return null;
+        }).filter(Boolean);
+        return result;
+    } catch (error) {
+        console.error("Failed to list directory contents:", error);
+        return [];
+    }
+});
+ipcMain.handle("zip", async (event, sources: string[], destination: string) => {
+    try {
+        const output = fs.createWriteStream(destination);
+        const archive = require("archiver")("zip", {
+            zlib: { level: 9 } // 압축 레벨 설정
+        });
+
+        await new Promise<void>((resolve, reject) => {
+            output.on("close", resolve);
+            archive.on("error", reject);
+            output.on("error", reject);
+
+            archive.pipe(output);
+
+            for (const sourcePath of sources) {
+                if (fs.existsSync(sourcePath)) {
+                    const stats = fs.statSync(sourcePath);
+                    const name = path.basename(sourcePath);
+
+                    if (stats.isDirectory()) {
+                        archive.directory(sourcePath, name); // 폴더 추가
+                    } else {
+                        archive.file(sourcePath, { name }); // 파일 추가
+                    }
+                } else {
+                    console.warn(`경고: 경로를 찾을 수 없어 건너뜁니다: ${sourcePath}`);
+                }
+            }
+
+            archive.finalize();
+        });
+
+        console.log(`압축 파일 생성 완료: ${destination}`);
+        return true;
+
+    } catch (error) {
+        console.error("압축 중 오류 발생:", error);
+        return false;
+    }
+});
+ipcMain.handle("getComMojangPath", () => {
+    try {
+        const mojangPath = path.join(
+            app.getPath("home"),
+            "AppData",
+            "Local",
+            "Packages",
+            "Microsoft.MinecraftUWP_8wekyb3d8bbwe",
+            "LocalState",
+            "games",
+            "com.mojang"
+        );
+        return mojangPath;
+    } catch (error) {
+        console.error("Failed to get Minecraft path:", error);
+        return "";
+    }
+});
+const commandMap: { [key: string]: string } = {
+    "install-webpack": "npm install --save-dev webpack webpack-cli",
+    "install-typescript": "npm install --save-dev typescript",
+    "install-vecs-ts": "npm install vecs-ts",
+    "open-vscode": "code .",
+    "git-init": "git init",
+};
+ipcMain.handle("runCommandsInDirectory", async (event, commands: string[], directory: string) => {
+    try {
+        const { exec } = require("child_process");
+
+        // 명령어가 commandMap에 정의되어 있는지 확인하고, 해당 명령어로 변환
+        if (!commands || commands.length === 0) {
+            throw new Error("No commands provided to run.");
+        }
+        for (const cmd of commands) {
+            if (!commandMap[cmd]) {
+                throw new Error(`Command "${cmd}" is not defined in commandMap.`);
+            }
+        }
+
+        const commandString = commands.map(cmd => commandMap[cmd]).join(" && ");
+        return new Promise((resolve, reject) => {
+            exec(commandString, { cwd: directory }, (error: any, stdout: string, stderr: string) => {
+                if (error) {
+                    console.error(`Error executing commands: ${error.message}`);
+                    reject(error);
+                } else {
+                    console.log(`Command output: ${stdout}`);
+                    resolve(stdout);
+                }
+            });
+        });
+    } catch (error) {
+        console.error("Failed to run commands in directory:", error);
+        return "";
+    }
+});
+ipcMain.handle("copyAsset", async (event, fileName: string, destinationPath: string) => {
+    try {
+        const sourcePath = isDev
+            ? path.join(__dirname, `../assets/${fileName}`)
+            : path.join(process.resourcesPath, "assets", fileName);
+
+        await fs.promises.copyFile(sourcePath, destinationPath);
+
+        return true;
+
+    } catch (error) {
+        console.error("Failed to copy asset:", error);
+        return false;
+    }
+});
+ipcMain.handle("createSymlink", async (event, target: string, linkPath: string) => {
+    try {
+        // 심볼릭 링크 생성
+        await fs.promises.symlink(target, linkPath, "dir");
+        return true;
+    } catch (error) {
+        console.error("Failed to create symlink:", error);
+        return false;
+    }
+});
+ipcMain.handle("openVSCodeWithWorkspaces", async (event, workspaces: string[]) => {
+    try {
+        const { exec } = require("child_process");
+
+        // Visual Studio Code를 열고 워크스페이스 파일을 인자로 전달
+        const command = `code ${workspaces.map(ws => `"${ws}"`).join(" ")}`;
+        return new Promise((resolve, reject) => {
+            exec(command, (error: any, stdout: string, stderr: string) => {
+                if (error) {
+                    console.error(`Error opening VSCode: ${error.message}`);
+                    reject(error);
+                } else {
+                    console.log(`VSCode opened with workspaces: ${stdout}`);
+                    resolve(stdout);
+                }
+            });
+        });
+    } catch (error) {
+        console.error("Failed to open VSCode with workspaces:", error);
+        return "";
+    }
+});
 
 const createWindow = () => {
     // 브라우저 창 생성
@@ -11,55 +204,8 @@ const createWindow = () => {
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
-            preload: path.join(__dirname, 'preload.js'),
+            preload: path.join(__dirname, "preload.js"),
         },
-    });
-
-    ipcMain.handle('dialog:openFile', async (event, extensions) => {
-        const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-            properties: ['openFile'],
-            filters: [
-                { name: 'Images', extensions: extensions },
-                { name: 'All Files', extensions: ['*'] }
-            ]
-        });
-        return { canceled, filePaths };
-    });
-
-    ipcMain.handle('image:toBase64', async (_event, filePath: string) => {
-        if (!filePath) return null;
-
-        try {
-            // 1. 파일이 실제로 존재하는지 확인
-            await access(filePath);
-
-            // 2. 파일을 바이너리 버퍼(Buffer) 형태로 읽어옵니다.
-            const buffer = await readFile(filePath);
-
-            // 3. 파일 확장자를 통해 MIME 타입 결정
-            const extension = path.extname(filePath).toLowerCase();
-            let mimeType = '';
-            if (extension === '.png') {
-                mimeType = 'image/png';
-            } else if (extension === '.jpg' || extension === '.jpeg') {
-                mimeType = 'image/jpeg';
-            } else if (extension === '.gif') {
-                mimeType = 'image/gif';
-            } else {
-                // 지원하지 않는 형식이면 null 반환
-                return null;
-            }
-
-            // 4. 버퍼를 Base64 문자열로 변환하고, 완전한 데이터 URI를 만듭니다.
-            const base64Data = buffer.toString('base64');
-            const dataUri = `data:${mimeType};base64,${base64Data}`;
-
-            return dataUri;
-
-        } catch (error) {
-            console.error(`이미지 변환 오류 [${filePath}]:`, error);
-            return null;
-        }
     });
 
     // 개발 모드일 경우 React 개발 서버 주소를 로드하고,

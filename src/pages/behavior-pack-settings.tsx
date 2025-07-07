@@ -14,7 +14,7 @@ import "@/styles/behavior-pack-settings.scss";
 interface BehaviorPackSettingsPageProps extends PageProps {}
 
 export const BehaviorPackSettingsPage = (props: BehaviorPackSettingsPageProps) => {
-    const { onNavigate, onNavigateBack } = props;
+    const { onNavigateBack } = props;
     const {
         isCreating,
         languageType,
@@ -48,6 +48,16 @@ export const BehaviorPackSettingsPage = (props: BehaviorPackSettingsPageProps) =
                 <div className="main-menu-background"></div>
                 <ListPanel
                     className="behavior-pack-settings-list-panel"
+                    visibilities={[
+                        true,
+                        true,
+                        true,
+                        true,
+                        true,
+                        useWebpack,
+                        true,
+                        true,
+                    ]}
                 >
                     <Label fontColor="#fff" textAlign="center" fontType="ten" fontSize="28px">Behavior Options</Label>
                     <div className="behavior-pack-settings-version-inputs">

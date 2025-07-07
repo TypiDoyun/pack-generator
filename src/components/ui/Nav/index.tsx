@@ -1,6 +1,6 @@
 import backImage from "@/assets/images/back.png";
 import clickSound from "@/assets/audios/click.wav";
-import { useContext, useEffect, useId, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { useAudio } from "@/contexts/audio-context";
 
 import "./nav.scss";

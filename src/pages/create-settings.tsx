@@ -2,7 +2,6 @@ import Label from "@/components/common/Label";
 import ListPanel from "@/components/common/ListPanel";
 import GameScreen from "@/components/ui/GameScreen";
 import { PageProps } from "./page-props";
-import ImageInput from "@/components/ui/ImageInput";
 import TextBox from "@/components/ui/TextBox";
 import ButtonRadio from "@/components/ui/ButtonRadio";
 import PrimaryButton from "@/components/ui/Buttons/Primary";

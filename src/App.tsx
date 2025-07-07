@@ -10,6 +10,22 @@ import { CreateSettingsPage } from "./pages/create-settings";
 import { PackContext } from "./contexts/pack-context";
 import { ResourcePackSettingsPage } from "./pages/resource-pack-settings";
 import { BehaviorPackSettingsPage } from "./pages/behavior-pack-settings";
+import path from "path-browserify"
+
+type PackageJSON = {
+    name: string;
+    version: string;
+    main: string;
+    scripts: Record<string, string>;
+    keywords: string[];
+    author: string;
+    license: string;
+    description: string;
+    dependencies: Record<string, string>;
+    devDependencies: Record<string, string>;
+    type: "module";
+    overrides?: Record<string, string>;
+}
 
 const App = () => {
     const variants: Variants = {
@@ -62,13 +78,281 @@ const App = () => {
     const [ serverUILibVersionType, setServerUILibVersionType ] = useState<number>(2); // 0: default, 1: beta, 2: alpha
     const [ openVSCode, setOpenVSCode ] = useState<boolean>(false);
 
-    const createPack = () => {
+    const createPack = async () => {
         setIsCreating(true);
-        console.log("Creating pack with the following details:");
-        console.log("Name:", packName);
-        console.log("Description:", packDescription);
-        console.log("Type:", packType === 0 ? "Resource Pack Only" : packType === 1 ? "Behavior Pack Only" : "Both");
-        // 여기에 팩
+        const mojangPath = await window.electronAPI.getComMojangPath();
+
+        if (!mojangPath) {
+            setIsCreating(false);
+            console.error("com.mojang 경로를 찾을 수 없습니다.");
+            return;
+        }
+
+        const devPacksPath = path.join(mojangPath, "development_packs");
+        const devBehaviorPacksPath = path.join(mojangPath, "development_behavior_packs");
+        const devResourcePacksPath = path.join(mojangPath, "development_resource_packs");
+
+        const createResourcePack = packType === 0 || packType === 2;
+        const createBehaviorPack = packType === 1 || packType === 2;
+
+        const resourcePackUUID = crypto.randomUUID();
+        const resourcePackResourceModuleUUID = crypto.randomUUID();
+        const behaviorPackUUID = crypto.randomUUID();
+        const behaviorPackScriptModuleUUID = crypto.randomUUID();
+        const resourcePackManifest: any = {
+            format_version: 2,
+            header: {
+                name: `${packName} [RP]`,
+                description: `${packDescription}`,
+                min_engine_version: [
+                    1,
+                    20,
+                    80
+                ],
+                uuid: resourcePackUUID,
+                version: [
+                    1,
+                    0,
+                    0
+                ]
+            },
+            modules: [
+                {
+                    type: "resources",
+                    uuid: resourcePackResourceModuleUUID,
+                    version: [
+                        1,
+                        0,
+                        0
+                    ]
+                }
+            ],
+            dependencies: []
+        };
+        const behaviorPackManifest: any = {
+            format_version: 2,
+            header: {
+                name: `${packName} [BP]`,
+                description: `${packDescription}`,
+                min_engine_version: [
+                    1,
+                    20,
+                    80
+                ],
+                uuid: behaviorPackUUID,
+                version: [
+                    1,
+                    0,
+                    0
+                ]
+            },
+            modules: [
+                {
+                    type: "script",
+                    uuid: behaviorPackScriptModuleUUID,
+                    version: [
+                        1,
+                        0,
+                        0
+                    ],
+                    entry: "scripts/main.js"
+                }
+            ],
+            dependencies: []
+        };
+
+        if (createResourcePack && createBehaviorPack) {
+            resourcePackManifest.dependencies.push({
+                uuid: behaviorPackUUID,
+                version: [
+                    1,
+                    0,
+                    0
+                ]
+            });
+            behaviorPackManifest.dependencies.push({
+                uuid: resourcePackUUID,
+                version: [
+                    1,
+                    0,
+                    0
+                ]
+            });
+        }
+
+        let pathToCreateResourcePack = path.join(devPacksPath, "addons", packName, "resource_pack");
+        let pathToCreateBehaviorPack = path.join(devPacksPath, "addons", packName, "behavior_pack");
+
+        if (createResourcePack) { // 리소스팩 생성
+            if (!createBehaviorPack) { // 행동팩을 생성하지 않는 경우
+                pathToCreateResourcePack = path.join(devPacksPath, "resource_packs", packName);
+            }
+            console.log("리소스팩 생성 경로:", pathToCreateResourcePack);
+
+            const linkPath = path.join(devResourcePacksPath, `${packName} [RP]`);
+            const [ exists, linkExists ] = await Promise.all([
+                window.electronAPI.exists(pathToCreateResourcePack),
+                window.electronAPI.exists(linkPath)
+            ]);
+            if (exists) {
+                setIsCreating(false);
+                console.error("리소스팩이 이미 존재합니다.");
+                return;
+            }
+            if (linkExists) {
+                setIsCreating(false);
+                console.error("리소스팩 링크가 이미 존재합니다.");
+                return;
+            }
+            await window.electronAPI.createFolder(pathToCreateResourcePack);
+            await window.electronAPI.writeFile(
+                path.join(pathToCreateResourcePack, "manifest.json"),
+                JSON.stringify(resourcePackManifest, null, 4)
+            );
+            await window.electronAPI.copyAsset("pack_icon.png", path.join(pathToCreateResourcePack, "pack_icon.png"));
+            await window.electronAPI.createSymlink(
+                pathToCreateResourcePack,
+                path.join(devResourcePacksPath, `${packName} [RP]`)
+            );
+            console.log("리소스팩 생성 완료:", pathToCreateResourcePack);
+        }
+        if (createBehaviorPack) { // 행동팩 생성
+            if (!createResourcePack) { // 리소스팩을 생성하지 않는 경우
+                pathToCreateBehaviorPack = path.join(devPacksPath, "behavior_packs", packName);
+            }
+            console.log("행동팩 생성 경로:", pathToCreateBehaviorPack);
+
+            behaviorPackManifest.dependencies.push({
+                module_name: "@minecraft/server",
+                version: `${serverLibVersion}${serverLibVersionType === 0 ? "" : serverLibVersionType === 1 ? "-beta" : "-alpha"}`
+            });
+            behaviorPackManifest.dependencies.push({
+                module_name: "@minecraft/server-ui",
+                version: `${serverUILibVersion}${serverUILibVersionType === 0 ? "" : serverUILibVersionType === 1 ? "-beta" : "-alpha"}`
+            });
+
+            const linkPath = path.join(devBehaviorPacksPath, `${packName} [BP]`);
+            const [ exists, linkExists ] = await Promise.all([
+                window.electronAPI.exists(pathToCreateBehaviorPack),
+                window.electronAPI.exists(linkPath)
+            ]);
+            if (exists) {
+                setIsCreating(false);
+                console.error("행동팩이 이미 존재합니다.");
+                return;
+            }
+            if (linkExists) {
+                setIsCreating(false);
+                console.error("행동팩 링크가 이미 존재합니다.");
+                return;
+            }
+            await window.electronAPI.createFolder(pathToCreateBehaviorPack);
+            await window.electronAPI.writeFile(
+                path.join(pathToCreateBehaviorPack, "manifest.json"),
+                JSON.stringify(behaviorPackManifest, null, 4)
+            );
+            await window.electronAPI.copyAsset("pack_icon.png", path.join(pathToCreateBehaviorPack, "pack_icon.png"));
+
+            const commands = [];
+
+            const packageJson: PackageJSON = {
+                name: `${packName.replaceAll(" ", "-").replace(/[^a-zA-Z0-9]/g, "")}`,
+                version: "1.0.0",
+                main: "webpack.config.js",
+                scripts: {},
+                keywords: [],
+                author: "",
+                license: "ISC",
+                description: "",
+                dependencies: {},
+                devDependencies: {},
+                type: "module"
+            };
+
+            window.electronAPI.createFolder(path.join(pathToCreateBehaviorPack, "scripts"));
+
+            if (useWebpack) {
+                commands.push("install-webpack");
+                window.electronAPI.createFolder(path.join(pathToCreateBehaviorPack, "src"));
+                if (languageType === 0) { // JavaScript
+                    packageJson.scripts["build"] = "webpack --config webpack.config.js";
+                    packageJson.scripts["watch"] = "webpack --watch --config webpack.config.js";
+                }
+                else { // TypeScript
+                    packageJson.scripts["build"] = "tsc -p tsconfig.json && webpack --config webpack.config.js";
+                    packageJson.scripts["watch:tsc"] = "tsc -p tsconfig.json --watch";
+                    packageJson.scripts["watch:webpack"] = "webpack --watch --config webpack.config.js";
+                    packageJson.scripts["watch"] = "npm-run-all --parallel watch:tsc watch:webpack";
+                    commands.push("install-typescript");
+                }
+                if (useVecsTs) {
+                    commands.push("install-vecs-ts");
+                }
+                await window.electronAPI.writeFile(
+                    path.join(pathToCreateBehaviorPack, "package.json"),
+                    JSON.stringify(packageJson, null, 4)
+                );
+                await window.electronAPI.writeFile(
+                    path.join(pathToCreateBehaviorPack, "src", `main.${languageType === 0 ? "js" : "ts"}`),
+                    `console.error("Hello, ${packName} [BP]!");`
+                );
+                await window.electronAPI.copyAsset("webpack.config.js", path.join(pathToCreateBehaviorPack, "webpack.config.js"));
+            }
+            else {
+                await window.electronAPI.writeFile(
+                    path.join(pathToCreateBehaviorPack, "scripts", `main.${languageType === 0 ? "js" : "ts"}`),
+                    `console.error("Hello, ${packName} [BP]!");`
+                );
+            }
+
+            await window.electronAPI.runCommandsInDirectory(commands, pathToCreateBehaviorPack);
+            await window.electronAPI.createSymlink(
+                pathToCreateBehaviorPack,
+                path.join(devBehaviorPacksPath, `${packName} [BP]`)
+            );
+        }
+        const gitignoreContent = "**/node_modules\n**/.env";
+        if (createResourcePack && createBehaviorPack) {
+            const addonPath = path.join(devPacksPath, "addons", packName);
+            await window.electronAPI.runCommandsInDirectory([
+                "git-init"
+            ], addonPath);
+            await window.electronAPI.writeFile(
+                path.join(addonPath, ".gitignore"),
+                gitignoreContent
+            );
+            if (openVSCode) {
+                await window.electronAPI.openVSCodeWithWorkspaces([
+                    addonPath,
+                ]);
+            } 
+        }
+        else if (createResourcePack) {
+            await window.electronAPI.runCommandsInDirectory([
+                "git-init"
+            ], pathToCreateResourcePack);
+            await window.electronAPI.writeFile(
+                path.join(pathToCreateResourcePack, ".gitignore"),
+                gitignoreContent
+            );
+            if (openVSCode) {
+                await window.electronAPI.openVSCodeWithWorkspaces([pathToCreateResourcePack]);
+            }
+        }
+        else if (createBehaviorPack) {
+            await window.electronAPI.runCommandsInDirectory([
+                "git-init"
+            ], pathToCreateBehaviorPack);
+            await window.electronAPI.writeFile(
+                path.join(pathToCreateBehaviorPack, ".gitignore"),
+                gitignoreContent
+            );
+            if (openVSCode) {
+                await window.electronAPI.openVSCodeWithWorkspaces([pathToCreateBehaviorPack]);
+            }
+        }
+
+        setIsCreating(false);
     }
 
     return (

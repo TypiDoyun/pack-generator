@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId } from "react";
 import "./button-radio.scss";
 import clickSound from "@/assets/audios/click.wav";
 import { Props } from "@/components/props";

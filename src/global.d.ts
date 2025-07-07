@@ -3,8 +3,16 @@ declare global {
     const MAIN_WINDOW_VITE_NAME: string;
     interface Window {
         electronAPI: {
-            openFile: (extensions: string[]) => Promise<string | null>;
-            imageToBase64: (filePath: string) => Promise<string | null>;
+            exists: (path: string) => Promise<boolean>;
+            createFolder: (path: string) => Promise<boolean>;
+            writeFile: (path: string, data: string) => Promise<boolean>;
+            list: (directory: string, filter?: "files" | "folders" | "all") => Promise<string[]>;
+            zip: (sources: string[], destination: string) => Promise<boolean>;
+            getComMojangPath: () => Promise<string>;
+            runCommandsInDirectory: (commands: string[], directory: string) => Promise<string>;
+            copyAsset: (fileName: string, destinationPath: string) => Promise<boolean>;
+            createSymlink: (target: string, linkPath: string) => Promise<boolean>;
+            openVSCodeWithWorkspaces: (workspaces: string[]) => Promise<string>;
         };
     }
 }

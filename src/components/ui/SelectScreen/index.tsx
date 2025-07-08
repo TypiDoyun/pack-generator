@@ -31,24 +31,33 @@ export const SelectScreen = (props: SelectScreenProps) => {
                     const devPacksPath = path.join(mojangPath, "development_packs");
                     const addonsPath = path.join(devPacksPath, "addons");
                     window.electronAPI.list(addonsPath, "folders")
-                        .then(folders => {
-                            const addonItems = folders.map(folder => {
-                                const packImagePath = path.join(folder, "behavior_pack", "pack_icon.png");
-                                console.log("Pack Image Path:", packImagePath);
+                        .then(async folders => {
+                            const packInfos = await Promise.all(folders.map(folder => {
+                                return window.electronAPI.getPackInfo(folder, "addon");
+                            }));
+                            const addonItems = packInfos
+                            .map((packInfo, index) => {
+                                const folder = folders[index];
+                                if (!packInfo) return null;
+                                const packImageData = packInfo.image;
+                                if (packInfo.packType !== "addon") return null; // Ensure it's an addon pack
+                                const languageType = packInfo.languageType;
                                 return (
                                     <Pack
-                                        key={folder}
-                                        packName={path.basename(folder.replace(/\\/g, "/"))}
-                                        packImagePath={packImagePath}
-                                        createdAt={Date.now()}
-                                        onClick={packName => {
-                                            if (props.onClick) {
-                                                props.onClick(tabIndex, packName); // Assuming 0 is the pack type for Addons
-                                            }
-                                        }}
-                                    />
-                                );
-                            });
+                                    key={index}
+                                    packName={path.basename(folder.replace(/\\/g, "/"))}
+                                    packImageDataUrl={packImageData}
+                                    createdAt={packInfo.createdAt}
+                                    languageType={languageType}
+                                    onClick={packName => {
+                                        if (props.onClick) {
+                                            props.onClick(tabIndex, packName);
+                                        }
+                                    }}
+                                        />
+                                    );
+                                })
+                                .filter(packInfo => packInfo !== null) as ReactElement[];
                             setItems(addonItems);
                         })
                 })
@@ -59,14 +68,20 @@ export const SelectScreen = (props: SelectScreenProps) => {
                     const devPacksPath = path.join(mojangPath, "development_packs");
                     const resourcePacksPath = path.join(devPacksPath, "resource_packs");
                     window.electronAPI.list(resourcePacksPath, "folders")
-                        .then(folders => {
-                            const resourcePackItems = folders.map(folder => {
-                                const packImagePath = path.join(folder, "pack_icon.png");
+                        .then(async folders => {
+                            const packInfos = await Promise.all(folders.map(folder => {
+                                return window.electronAPI.getPackInfo(folder, "resource");
+                            }));
+                            const resourcePackItems = packInfos.map((packInfo, index) => {
+                                const folder = folders[index];
+                                if (!packInfo) return null;
+                                const packImageData = packInfo.image;
+                                if (packInfo.packType !== "resource") return null; // Ensure it's a resource pack
                                 return (
                                     <Pack
                                         key={folder}
                                         packName={path.basename(folder.replace(/\\/g, "/"))}
-                                        packImagePath={packImagePath}
+                                        packImageDataUrl={packImageData}
                                         createdAt={Date.now()}
                                         onClick={packName => {
                                             if (props.onClick) {
@@ -75,7 +90,8 @@ export const SelectScreen = (props: SelectScreenProps) => {
                                         }}
                                     />
                                 );
-                            });
+                            })
+                            .filter(packInfo => packInfo !== null) as ReactElement[];
                             setItems(resourcePackItems);
                         })
                 })
@@ -85,15 +101,23 @@ export const SelectScreen = (props: SelectScreenProps) => {
                     const devPacksPath = path.join(mojangPath, "development_packs");
                     const behaviorPacksPath = path.join(devPacksPath, "behavior_packs");
                     window.electronAPI.list(behaviorPacksPath, "folders")
-                        .then(folders => {
-                            const behaviorPackItems = folders.map(folder => {
-                                const packImagePath = path.join(folder, "pack_icon.png");
+                        .then(async folders => {
+                            const packInfos = await Promise.all(folders.map(folder => {
+                                return window.electronAPI.getPackInfo(folder, "behavior");
+                            }));
+                            const behaviorPackItems = packInfos.map((packInfo, index) => {
+                                const folder = folders[index];
+                                if (!packInfo) return null;
+                                const packImageData = packInfo.image;
+                                if (packInfo.packType !== "behavior") return null; // Ensure it's a behavior pack
+                                const languageType = packInfo.languageType;
                                 return (
                                     <Pack
                                         key={folder}
                                         packName={path.basename(folder.replace(/\\/g, "/"))}
-                                        packImagePath={packImagePath}
+                                        packImageDataUrl={packImageData}
                                         createdAt={Date.now()}
+                                        languageType={languageType}
                                         onClick={packName => {
                                             if (props.onClick) {
                                                 props.onClick(tabIndex, packName); // Assuming 2 is the pack type for Behavior Packs
@@ -101,7 +125,8 @@ export const SelectScreen = (props: SelectScreenProps) => {
                                         }}
                                     />
                                 );
-                            });
+                            })
+                            .filter(packInfo => packInfo !== null) as ReactElement[];
                             setItems(behaviorPackItems);
                         })
                 })

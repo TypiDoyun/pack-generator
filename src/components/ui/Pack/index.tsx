@@ -5,19 +5,23 @@ import { useState } from "react";
 import Label from "@/components/common/Label";
 import { useAudio } from "@/contexts/audio-context";
 import clickSound from "@/assets/audios/click.wav";
+import jsLogo from "@/assets/images/js.svg";
+import tsLogo from "@/assets/images/ts.svg";
 
 interface PackProps extends Props {
     packName: string;
-    packImagePath: string;
+    packImageDataUrl: string;
     createdAt: number;
     onClick?: (packName: string) => void;
+    languageType?: number; // 0: JavaScript, 1: TypeScript
 }
 
 export const Pack = (props: PackProps) => {
     const {
         packName,
-        packImagePath,
-        createdAt
+        packImageDataUrl,
+        createdAt,
+        languageType,
     } = props;
     const { playSound, isReady } = useAudio();
 
@@ -26,12 +30,6 @@ export const Pack = (props: PackProps) => {
             playSound(clickSound);
         }
     }
-
-    const [ imageDataUrl, setImageDataUrl ] = useState<string>("/assets/pack_icon.png");
-    window.electronAPI.getImageDataUrl(packImagePath)
-        .then((dataUrl) => {
-            setImageDataUrl(dataUrl);
-        })
     
     const date = new Date(createdAt);
 
@@ -40,15 +38,19 @@ export const Pack = (props: PackProps) => {
             if (props.onClick) {
                 props.onClick(packName);
             }
+            handleClick();
         }}>
             <img
                 className="pack-image"
-                src={imageDataUrl}
+                src={packImageDataUrl}
                 alt={packName}
-                />
+                >
+            </img>
+            <div className="pack-logos">
+                {languageType !== undefined && <img className="pack-sticker" src={languageType === 0 ? jsLogo : tsLogo} alt="" width="48px"/>}
+            </div>
             <div
                 className="pack-info"
-                onClick={handleClick}
             >
                 <Label
                     className="pack-name"

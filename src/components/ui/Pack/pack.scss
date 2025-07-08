@@ -1,4 +1,5 @@
 .pack {
+    position: relative;
     display: flex;
     flex-direction: column;
 
@@ -14,6 +15,34 @@
     aspect-ratio: 1 / 1;
     object-fit: cover;
 
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+}
+
+.pack-logos {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+
+    display: flex;
+    flex-direction: row;
+    align-items: end;
+
+    aspect-ratio: 1 / 1;
+    width: 100%;
+}
+
+.pack-sticker {
+    width: 48px;
+    height: 48px;
+    
+    object-fit: cover;
+    
     user-select: none;
     -webkit-user-select: none;
     -moz-user-select: none;

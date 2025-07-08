@@ -14,6 +14,16 @@ import path from "path-browserify"
 import { DeletePackPage } from "./pages/delete-pack";
 import { DeployPackPage } from "./pages/deploy-pack";
 
+type PackInfoJSON = {
+    createdAt: number;
+    packType: "resource";
+} | {
+    createdAt: number;
+    packType: "behavior" | "addon";
+    languageType: number; // 0: JavaScript, 1: TypeScript
+    useWebpack: boolean;
+} 
+
 type PackageJSON = {
     name: string;
     version: string;
@@ -163,25 +173,6 @@ const App = () => {
             dependencies: []
         };
 
-        if (createResourcePack && createBehaviorPack) {
-            resourcePackManifest.dependencies.push({
-                uuid: behaviorPackUUID,
-                version: [
-                    1,
-                    0,
-                    0
-                ]
-            });
-            behaviorPackManifest.dependencies.push({
-                uuid: resourcePackUUID,
-                version: [
-                    1,
-                    0,
-                    0
-                ]
-            });
-        }
-
         let pathToCreateResourcePack = path.join(devPacksPath, "addons", packName, "resource_pack");
         let pathToCreateBehaviorPack = path.join(devPacksPath, "addons", packName, "behavior_pack");
 
@@ -306,8 +297,9 @@ const App = () => {
                     `console.error("Hello, ${packName} [BP]!");`
                 );
             }
-
-            await window.electronAPI.runCommandsInDirectory(commands, pathToCreateBehaviorPack);
+            if (commands.length !== 0) {
+                await window.electronAPI.runCommandsInDirectory(commands, pathToCreateBehaviorPack);
+            }
             await window.electronAPI.createSymlink(
                 pathToCreateBehaviorPack,
                 path.join(devBehaviorPacksPath, `${packName} [BP]`)
@@ -315,6 +307,33 @@ const App = () => {
         }
         const gitignoreContent = "**/node_modules\n**/.env";
         if (createResourcePack && createBehaviorPack) {
+            resourcePackManifest.dependencies.push({
+                uuid: behaviorPackUUID,
+                version: [
+                    1,
+                    0,
+                    0
+                ]
+            });
+            behaviorPackManifest.dependencies.push({
+                uuid: resourcePackUUID,
+                version: [
+                    1,
+                    0,
+                    0
+                ]
+            });
+            const packInfo: PackInfoJSON = {
+                createdAt: Date.now(),
+                packType: "addon",
+                languageType: languageType,
+                useWebpack: useWebpack
+            };
+            await window.electronAPI.createFolder(path.join(devPacksPath, "addons", packName));
+            await window.electronAPI.writeFile(
+                path.join(devPacksPath, "addons", packName, "pack_info.json"),
+                JSON.stringify(packInfo, null, 4)
+            );
             const addonPath = path.join(devPacksPath, "addons", packName);
             await window.electronAPI.runCommandsInDirectory([
                 "git-init"
@@ -330,6 +349,15 @@ const App = () => {
             } 
         }
         else if (createResourcePack) {
+            const packInfo: PackInfoJSON = {
+                createdAt: Date.now(),
+                packType: "resource"
+            };
+            await window.electronAPI.createFolder(path.join(devPacksPath, "resource_packs", packName));
+            await window.electronAPI.writeFile(
+                path.join(devPacksPath, "resource_packs", packName, "pack_info.json"),
+                JSON.stringify(packInfo, null, 4)
+            );
             await window.electronAPI.runCommandsInDirectory([
                 "git-init"
             ], pathToCreateResourcePack);
@@ -342,6 +370,17 @@ const App = () => {
             }
         }
         else if (createBehaviorPack) {
+            const packInfo: PackInfoJSON = {
+                createdAt: Date.now(),
+                packType: "behavior",
+                languageType: languageType,
+                useWebpack: useWebpack
+            };
+            await window.electronAPI.createFolder(path.join(devPacksPath, "behavior_packs", packName));
+            await window.electronAPI.writeFile(
+                path.join(devPacksPath, "behavior_packs", packName, "pack_info.json"),
+                JSON.stringify(packInfo, null, 4)
+            );
             await window.electronAPI.runCommandsInDirectory([
                 "git-init"
             ], pathToCreateBehaviorPack);

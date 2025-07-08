@@ -32,6 +32,15 @@ ipcMain.handle("writeFile", async (event, filePath: string, data: string) => {
         return false;
     }
 });
+ipcMain.handle("readFile", async (event, filePath: string) => {
+    try {
+        const data = await fs.promises.readFile(filePath, "utf8");
+        return data;
+    } catch (error) {
+        console.error("Failed to read file:", error);
+        return undefined;
+    }
+});
 ipcMain.handle("list", async (event, directory: string, filter: "files" | "folders" | "all" = "all") => {
     try {
         const files = await fs.promises.readdir(directory, { withFileTypes: true });
@@ -195,7 +204,7 @@ ipcMain.handle("openVSCodeWithWorkspaces", async (event, workspaces: string[]) =
         return "";
     }
 });
-ipcMain.handle("getImageDataUrl", async (event, filePath: string) => {
+const getImageDataUrl = async (filePath: string): Promise<string | null> => {
     try {
         // 1. 파일 데이터를 버퍼로 읽기
         const fileBuffer = await fs.promises.readFile(filePath);
@@ -209,6 +218,9 @@ ipcMain.handle("getImageDataUrl", async (event, filePath: string) => {
         console.error("이미지 파일 변환 실패:", error);
         return null;
     }
+}
+ipcMain.handle("getImageDataUrl", async (event, filePath: string) => {
+    return getImageDataUrl(filePath);
 });
 ipcMain.handle("moveFilesAndFolders", async (event, sources: string[], destination: string) => {
     try {
@@ -267,6 +279,49 @@ ipcMain.handle("copy", async (event, sources: string[], destination: string) => 
     } catch (error) {
         console.error("Failed to copy files:", error);
         return false;
+    }
+});
+ipcMain.handle("getPackInfo", async (event, packPath: string, packType: "addon" | "resource" | "behavior") => {
+    try {
+        const packInfoPath = path.join(packPath, "pack_info.json");
+        if (await fs.promises.access(packInfoPath).then(() => true).catch(() => false)) {
+            const data = await fs.promises.readFile(packInfoPath, "utf8");
+            const packInfo = JSON.parse(data);
+
+            if (!packInfo) return null; // pack_info.json이 비어있으면 null 반환
+            if (packInfo.createdAt === undefined) return null;
+            if (packInfo.packType === undefined) return null;
+            if (packInfo.packType !== "resource" && packInfo.packType !== "behavior" && packInfo.packType !== "addon") {
+                return null; // pack_info.json의 packType이 유효하지 않으면 null 반환
+            }
+            if (packInfo.packType !== "resource" && (packInfo.useWebpack === undefined || packInfo.languageType === null)) {
+                return null; // pack_info.json의 packType이 resource가 아니면 useWebpack과 languageType이 있어야 함
+            }
+            let imagePath: string;
+            if (packType === "addon") {
+                imagePath = path.join(packPath, "behavior_pack", "pack_icon.png");
+            }
+            else if (packType === "resource") {
+                imagePath = path.join(packPath, "pack_icon.png");
+            } else if (packType === "behavior") {
+                imagePath = path.join(packPath, "pack_icon.png");
+            } else {
+                return null; // packType이 유효하지 않으면 null 반환
+            }
+            
+            const imageDataUrl = await getImageDataUrl(imagePath);
+            if (imageDataUrl === null) return null;
+
+            return {
+                image: imageDataUrl,
+                ...packInfo
+            };
+        } else {
+            return null; // pack_info.json이 없으면 null 반환
+        }
+    } catch (error) {
+        console.error("Failed to get pack info:", error);
+        return null;
     }
 });
 

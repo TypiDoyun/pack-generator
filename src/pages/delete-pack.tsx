@@ -60,7 +60,8 @@ export const DeletePackPage = (props: DeletePackPage) => {
             const devPacksPath = path.join(mojangPath, "development_packs");
             const behaviorPacksPath = path.join(devPacksPath, "behavior_packs");
             const packPath = path.join(behaviorPacksPath, packName);
-            const filesAndFolders = await window.electronAPI.list(packPath, "all");
+            const filesAndFolders = (await window.electronAPI.list(packPath, "all"))
+                .filter(file => path.basename(file.replace(/\\/g, "/")) !== "node_modules");
 
             await window.electronAPI.delete(path.join(mojangPath, "development_behavior_packs", `${packName} [BP]`));
 

@@ -4,12 +4,32 @@
     "private": true,
     "main": "dist/main.js",
     "homepage": ".",
-    "extraResources": [
-        {
-            "from": "assets",
-            "to": "assets"
+    "build": {
+        "extends": null,
+        "appId": "com.typidoyun.pack-generator",
+        "productName": "Pack Generator",
+        "files": [
+            "dist/**/*",
+            "build/**/*",
+            "node_modules/**/*",
+            "package.json"
+        ],
+        "extraResources": [
+            {
+                "from": "assets",
+                "to": "assets"
+            }
+        ],
+        "win": {
+            "icon": "build-assets/icon.ico"
+        },
+        "mac": {
+            "icon": "build-assets/icon.icns"
+        },
+        "linux": {
+            "icon": "build-assets/icon.png"
         }
-    ],
+    },
     "dependencies": {
         "@craco/craco": "^7.1.0",
         "@testing-library/dom": "^10.4.0",

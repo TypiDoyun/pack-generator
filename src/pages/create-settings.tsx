@@ -49,7 +49,7 @@ export const CreateSettingsPage = (props: CreateSettingsPageProps) => {
                         <TextBox
                             value={packName}
                             onChange={setPackName}
-                            maxLength={20}
+                            maxLength={60}
                             placeholder="Enter pack name"
                         >
                             Name
@@ -57,7 +57,7 @@ export const CreateSettingsPage = (props: CreateSettingsPageProps) => {
                         <TextBox
                             value={packDescription}
                             onChange={setPackDescription}
-                            maxLength={50}
+                            maxLength={100}
                             placeholder="Enter pack description"
                         >
                             Description
@@ -82,7 +82,7 @@ export const CreateSettingsPage = (props: CreateSettingsPageProps) => {
                             fontType="ten"
                             fontSize="24px"
                             width="100%"
-                            disabled={!packName || !packDescription || !nameReg.test(packName) || !nameReg.test(packDescription)}
+                            disabled={!packName || !packDescription || !nameReg.test(packName)}
                             onClick={goNextPage}
                         >
                             Create

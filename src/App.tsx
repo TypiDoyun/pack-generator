@@ -87,7 +87,6 @@ const App = () => {
     const [ serverLibVersion, setServerLibVersion ] = useState<string>("1.0.0");
     const [ serverLibVersionType, setServerLibVersionType ] = useState<number>(2); // 0: default, 1: beta, 2: alpha
     const [ serverUILibVersion, setServerUILibVersion ] = useState<string>("1.0.0");
-    const [ serverUILibVersionType, setServerUILibVersionType ] = useState<number>(2); // 0: default, 1: beta, 2: alpha
     const [ openVSCode, setOpenVSCode ] = useState<boolean>(false);
 
     const createPack = async () => {
@@ -176,6 +175,25 @@ const App = () => {
         let pathToCreateResourcePack = path.join(devPacksPath, "addons", packName, "resource_pack");
         let pathToCreateBehaviorPack = path.join(devPacksPath, "addons", packName, "behavior_pack");
 
+        if (createResourcePack && createBehaviorPack) { // 리소스팩과 행동팩을 모두 생성하는 경우
+            resourcePackManifest.dependencies.push({
+                uuid: behaviorPackUUID,
+                version: [
+                    1,
+                    0,
+                    0
+                ]
+            });
+            behaviorPackManifest.dependencies.push({
+                uuid: resourcePackUUID,
+                version: [
+                    1,
+                    0,
+                    0
+                ]
+            });
+        }
+
         if (createResourcePack) { // 리소스팩 생성
             if (!createBehaviorPack) { // 행동팩을 생성하지 않는 경우
                 pathToCreateResourcePack = path.join(devPacksPath, "resource_packs", packName);
@@ -221,7 +239,7 @@ const App = () => {
             });
             behaviorPackManifest.dependencies.push({
                 module_name: "@minecraft/server-ui",
-                version: `${serverUILibVersion}${serverUILibVersionType === 0 ? "" : serverUILibVersionType === 1 ? "-beta" : "-alpha"}`
+                version: `${serverUILibVersion}${serverLibVersionType === 0 ? "" : serverLibVersionType === 1 ? "-beta" : "-alpha"}`
             });
 
             const linkPath = path.join(devBehaviorPacksPath, `${packName} [BP]`);
@@ -248,8 +266,19 @@ const App = () => {
 
             const commands = [];
 
+            commands.push(`install-mc${serverLibVersionType === 0 ? "" : "-beta"}`);
+            window.electronAPI.copyAsset("prettierrc.js", path.join(pathToCreateBehaviorPack, ".prettierrc.js"));
+            if (languageType === 1) { // TypeScript인 경우
+                window.electronAPI.copyAsset("tseslint.config.js", path.join(pathToCreateBehaviorPack, "eslint.config.js"));
+                commands.push("install-dev-tseslint");
+            }
+            else {
+                window.electronAPI.copyAsset("jseslint.config.js", path.join(pathToCreateBehaviorPack, "eslint.config.js"));
+                commands.push("install-dev-jseslint");
+            }
+
             const packageJson: PackageJSON = {
-                name: `${packName.replaceAll(" ", "-").replace(/[^a-zA-Z0-9]/g, "")}`,
+                name: `${packName.replaceAll(" ", "-").toLowerCase()}`,
                 version: "1.0.0",
                 main: "webpack.config.js",
                 scripts: {},
@@ -265,7 +294,7 @@ const App = () => {
             window.electronAPI.createFolder(path.join(pathToCreateBehaviorPack, "scripts"));
 
             if (useWebpack) {
-                commands.push("install-webpack");
+                commands.push("install-dev-webpack");
                 window.electronAPI.createFolder(path.join(pathToCreateBehaviorPack, "src"));
                 if (languageType === 0) { // JavaScript
                     packageJson.scripts["build"] = "webpack --config webpack.config.js";
@@ -276,14 +305,15 @@ const App = () => {
                     packageJson.scripts["watch:tsc"] = "tsc -p tsconfig.json --watch";
                     packageJson.scripts["watch:webpack"] = "webpack --watch --config webpack.config.js";
                     packageJson.scripts["watch"] = "npm-run-all --parallel watch:tsc watch:webpack";
-                    commands.push("install-typescript");
+                    commands.push("install-dev-typescript");
+                    commands.push("install-dev-npm-run-all");
                 }
                 if (useVecsTs) {
                     commands.push("install-vecs-ts");
                 }
-                await window.electronAPI.writeFile(
-                    path.join(pathToCreateBehaviorPack, "package.json"),
-                    JSON.stringify(packageJson, null, 4)
+                await window.electronAPI.copyAsset(
+                    "tsconfig.json",
+                    path.join(pathToCreateBehaviorPack, "tsconfig.json")
                 );
                 await window.electronAPI.writeFile(
                     path.join(pathToCreateBehaviorPack, "src", `main.${languageType === 0 ? "js" : "ts"}`),
@@ -297,6 +327,10 @@ const App = () => {
                     `console.error("Hello, ${packName} [BP]!");`
                 );
             }
+            await window.electronAPI.writeFile(
+                path.join(pathToCreateBehaviorPack, "package.json"),
+                JSON.stringify(packageJson, null, 4)
+            );
             if (commands.length !== 0) {
                 await window.electronAPI.runCommandsInDirectory(commands, pathToCreateBehaviorPack);
             }
@@ -307,22 +341,6 @@ const App = () => {
         }
         const gitignoreContent = "**/node_modules\n**/.env";
         if (createResourcePack && createBehaviorPack) {
-            resourcePackManifest.dependencies.push({
-                uuid: behaviorPackUUID,
-                version: [
-                    1,
-                    0,
-                    0
-                ]
-            });
-            behaviorPackManifest.dependencies.push({
-                uuid: resourcePackUUID,
-                version: [
-                    1,
-                    0,
-                    0
-                ]
-            });
             const packInfo: PackInfoJSON = {
                 createdAt: Date.now(),
                 packType: "addon",
@@ -400,7 +418,18 @@ const App = () => {
         <PackContext.Provider
             value={{
                 packName,
-                setPackName,
+                setPackName: (name: string) => {
+                    const reg = /^(?:[a-zA-Z0-9-~ ][a-zA-Z0-9-._~ ]*)?$/;
+                    if (!reg.test(name)) {
+                        console.error("Invalid pack name:", name);
+                        return;
+                    }
+                    if (name.length > 150) {
+                        console.error("Pack name is too long:", name);
+                        return;
+                    }
+                    setPackName(name);
+                },
                 packDescription,
                 setPackDescription,
                 packType,
@@ -420,8 +449,6 @@ const App = () => {
                 setServerLibVersionType,
                 serverUILibVersion,
                 setServerUILibVersion,
-                serverUILibVersionType,
-                setServerUILibVersionType,
                 openVSCode,
                 setOpenVSCode
             }}

@@ -29,8 +29,6 @@ export const BehaviorPackSettingsPage = (props: BehaviorPackSettingsPageProps) =
         setServerLibVersionType,
         serverUILibVersion,
         setServerUILibVersion,
-        serverUILibVersionType,
-        setServerUILibVersionType,
         openVSCode,
         setOpenVSCode,
 
@@ -53,7 +51,6 @@ export const BehaviorPackSettingsPage = (props: BehaviorPackSettingsPageProps) =
                         true,
                         true,
                         true,
-                        true,
                         useWebpack,
                         true,
                         true,
@@ -69,26 +66,6 @@ export const BehaviorPackSettingsPage = (props: BehaviorPackSettingsPageProps) =
                         >
                             Server Library Version
                         </TextBox>
-                        <ButtonRadio
-                            width="100%"
-                            height="50px"
-                            selectedIndex={serverUILibVersionType}
-                            onChange={setServerUILibVersionType}
-                        >
-                            {[
-                                {
-                                    name: "Default",
-                                },
-                                {
-                                    name: "Beta",
-                                },
-                                {
-                                    name: "Alpha",
-                                }
-                            ]}
-                        </ButtonRadio>
-                    </div>
-                    <div className="behavior-pack-settings-version-inputs">
                         <TextBox
                             className="behavior-pack-settings-text-box"
                             value={serverUILibVersion}

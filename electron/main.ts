@@ -120,9 +120,14 @@ ipcMain.handle("getComMojangPath", () => {
     }
 });
 const commandMap: { [key: string]: string } = {
-    "install-webpack": "npm install --save-dev webpack webpack-cli",
-    "install-typescript": "npm install --save-dev typescript",
-    "install-vecs-ts": "npm install vecs-ts",
+    "install-dev-webpack": "webpack webpack-cli", // Dev Module
+    "install-dev-typescript": "typescript", // Dev Module
+    "install-vecs-ts": "vecs-ts",
+    "install-dev-npm-run-all": "npm-run-all", // Dev Module
+    "install-mc": "@minecraft/server @minecraft/server-ui",
+    "install-mc-beta": "@minecraft/server@beta @minecraft/server-ui@beta",
+    "install-dev-tseslint": "eslint prettier @eslint/js typescript-eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin eslint-config-prettier globals", // Dev Module
+    "install-dev-jseslint": "eslint @eslint/js prettier eslint-config-prettier globals", // Dev Module
     "open-vscode": "code .",
     "git-init": "git init",
 };
@@ -140,7 +145,30 @@ ipcMain.handle("runCommandsInDirectory", async (event, commands: string[], direc
             }
         }
 
-        const commandString = commands.map(cmd => commandMap[cmd]).join(" && ");
+        const npmModules: string[] = [];
+        const npmDevModules: string[] = [];
+
+        commands.forEach(cmd => {
+            if (cmd.startsWith("install-")) {
+                const isDevModule = cmd.startsWith("install-dev-");
+                const modules = commandMap[cmd].split(" ");
+                if (isDevModule) {
+                    npmDevModules.push(...modules);
+                }
+                else {
+                    npmModules.push(...modules);
+                }
+            }
+        });
+
+
+        let commandString = commands.filter(cmd => !cmd.startsWith("install-")).map(cmd => commandMap[cmd]).join(" && ");
+        if (npmModules.length > 0) {
+            commandString = `npm install ${npmModules.join(" ")} --legacy-peer-deps ${commandString.length > 0 ? `&& ${commandString}` : ""}`;
+        } 
+        if (npmDevModules.length > 0) {
+            commandString = `npm install --save-dev ${npmDevModules.join(" ")} ${commandString.length > 0 ? `&& ${commandString}` : ""}`;
+        }
         return new Promise((resolve, reject) => {
             exec(commandString, { cwd: directory }, (error: any, stdout: string, stderr: string) => {
                 if (error) {

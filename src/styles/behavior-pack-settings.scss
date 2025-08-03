@@ -1,6 +1,10 @@
 .behavior-pack-settings-list-panel {
     width: 750px;
 
+    .behavior-pack-settings-version-inputs > :nth-child(2) {
+        margin-top: 12px;
+    }
+
     .list-panel-item {
         width: 100%;
         padding: 10px 30px;

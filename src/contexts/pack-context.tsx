@@ -27,8 +27,6 @@ export const PackContext = createContext({
     setServerLibVersionType: (type: number) => {},
     serverUILibVersion: "1.0.0",
     setServerUILibVersion: (version: string) => {},
-    serverUILibVersionType: 2, // 0: default, 1: beta, 2: alpha
-    setServerUILibVersionType: (type: number) => {},
     openVSCode: false,
     setOpenVSCode: (open: boolean) => {},
 });
